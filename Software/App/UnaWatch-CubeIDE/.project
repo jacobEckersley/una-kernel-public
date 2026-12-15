@@ -5419,6 +5419,11 @@
 			<locationURI>PARENT-2-PROJECT_LOC/Libs/Header/Components/External/BLE/Services/NordicUartService.hpp</locationURI>
 		</link>
 		<link>
+			<name>Libs/Header/Components/External/BLE/Services/PhoneAlarmHandler.hpp</name>
+			<type>1</type>
+			<locationURI>PARENT-2-PROJECT_LOC/Libs/Header/Components/External/BLE/Services/PhoneAlarmHandler.hpp</locationURI>
+		</link>
+		<link>
 			<name>Libs/Header/Components/External/BLE/Services/NotificationService.hpp</name>
 			<type>1</type>
 			<locationURI>PARENT-2-PROJECT_LOC/Libs/Header/Components/External/BLE/Services/NotificationService.hpp</locationURI>
@@ -5722,6 +5727,11 @@
 			<name>Libs/Source/Components/External/BLE/Services/NordicUartService.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-2-PROJECT_LOC/Libs/Source/Components/External/BLE/Services/NordicUartService.cpp</locationURI>
+		</link>
+		<link>
+			<name>Libs/Source/Components/External/BLE/Services/PhoneAlarmHandler.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-2-PROJECT_LOC/Libs/Source/Components/External/BLE/Services/PhoneAlarmHandler.cpp</locationURI>
 		</link>
 		<link>
 			<name>Libs/Source/Components/External/BLE/Services/NotificationService.cpp</name>
