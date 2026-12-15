@@ -126,16 +126,16 @@ bool PhoneNotificationView::isPhoneAlarm()
 
 void PhoneNotificationView::setPhoneAlarmStyle()
 {
-    // Button layout mirrors the incoming call screen (R1 primary in
-    // amber, L2 secondary in red, R2 mute in white), but the labels are
-    // the phone's own action labels for this alarm, so the buttons say
-    // what the phone will do. Which physical action dismisses and
-    // which snoozes was decided by the alarm handler and is stamped on
-    // the notification.
+    // Button layout (Jacob's pick, Dec 14): R1 (Select) takes the
+    // primary action in amber, R2 (Back) snoozes in red, L2 (Down)
+    // only silences in white. The labels are the phone's own action
+    // labels for this alarm, so the buttons say what the phone will
+    // do. Which phone action dismisses and which snoozes was decided
+    // by the alarm handler and is stamped on the notification.
     buttons.setL1(Buttons::NONE);
-    buttons.setL2(Buttons::RED);
+    buttons.setL2(Buttons::WHITE);
     buttons.setR1(Buttons::AMBER);
-    buttons.setR2(Buttons::WHITE);
+    buttons.setR2(Buttons::RED);
 
     const std::string &dismissLabel = mNotification->alarmPositiveIsSnooze() ?
             mNotification->getNegativeAction() : mNotification->getPositiveAction();
@@ -147,12 +147,19 @@ void PhoneNotificationView::setPhoneAlarmStyle()
     labelAnswerBuffer[LABELANSWER_SIZE - 1] = 0; // ensure string termination
     labelAnswer.setVisible(true);
 
+    // The snooze label sits by the Back button (bottom right), which
+    // is the mute label's slot; the silence label takes the Down
+    // button's slot on the left.
     Unicode::fromUTF8(reinterpret_cast<const uint8_t *>(snoozeLabel.empty() ? "Snooze" : snoozeLabel.c_str()),
+            labelMuteBuffer, LABELMUTE_SIZE);
+    labelMuteBuffer[LABELMUTE_SIZE - 1] = 0; // ensure string termination
+    labelMute.setVisible(true);
+
+    Unicode::fromUTF8(reinterpret_cast<const uint8_t *>("Mute"),
             labelDeclineBuffer, LABELDECLINE_SIZE);
     labelDeclineBuffer[LABELDECLINE_SIZE - 1] = 0; // ensure string termination
     labelDecline.setVisible(true);
 
-    labelMute.setVisible(true);
     labelEndCall.setVisible(false);
 
     time.setVisible(true);
@@ -255,14 +262,15 @@ void PhoneNotificationView::handleKeyEvent(uint8_t key)
     }
 
     if (isPhoneAlarm()) {
-        // Same button layout as the incoming call screen: R1 takes the
-        // primary action (dismiss), L2 the secondary (snooze), R2 only
-        // silences the ringing and leaves the popup up.
+        // Jacob's layout (Dec 14): R1 (Select) takes the primary
+        // action (dismiss), R2 (Back) snoozes, L2 (Down) only silences
+        // the ringing and leaves the popup up. (Calls put decline on
+        // L2 and mute on R2; alarms deliberately swap those two.)
         if (key == Gui::Config::Button::R1) {
             phoneAlarmDismiss();
-        } else if (key == Gui::Config::Button::L2) {
-            phoneAlarmSnooze();
         } else if (key == Gui::Config::Button::R2) {
+            phoneAlarmSnooze();
+        } else if (key == Gui::Config::Button::L2) {
             mPhoneAlarmMuted = true;
             presenter->stopPlay();
         }
