@@ -53,6 +53,7 @@ set(KERNEL_LIB_SOURCES
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/SensorLayer/Core/SampleRateAdapter.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/SensorLayer/Core/SensorDataQueue.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Discovery/PeripheralLinkClients.cpp"
+    "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Services/PhoneAlarmHandler.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Services/AMS/ParserAMS.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Services/ANCS/ParserANCS.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Services/CAMS/ParserCAMS.cpp"
@@ -111,6 +112,7 @@ target_include_directories(una_host_test_support PUBLIC
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/External/BLE"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/External/BLE/Accessory"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/External/BLE/Discovery"
+    "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/External/BLE/Services"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/External/BLE/Services/AMS"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/External/BLE/Services/ANCS"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/External/BLE/Services/CAMS"
@@ -157,6 +159,7 @@ add_executable(una-host-tests
     kernel/ParserCAMS_test.cpp
     kernel/ParserCANS_test.cpp
     kernel/PhoneNotification_test.cpp
+    kernel/PhoneAlarmHandler_test.cpp
     kernel/GuardPath_test.cpp
     kernel/HrSourceArbiter_test.cpp
     kernel/HrTracker_test.cpp

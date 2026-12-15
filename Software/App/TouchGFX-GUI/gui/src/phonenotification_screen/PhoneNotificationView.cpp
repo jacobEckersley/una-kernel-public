@@ -23,6 +23,17 @@ void PhoneNotificationView::setNotification(std::shared_ptr<PhoneNotification> n
 
     if (mNotification != notification) {
         if (mNotification) {
+            // A ringing phone alarm is not displaced by an ordinary
+            // notification: it keeps the screen until it is answered,
+            // removed, or capped. Calls still take over, by the normal
+            // priority rule below.
+            if (mNotification->isPhoneAlarm() && !mNotification->isRead() &&
+                    !notification->isPhoneAlarm() &&
+                    notification->getCategory() != PhoneNotification::Category::INCOMING_CALL &&
+                    notification->getCategory() != PhoneNotification::Category::ACTIVE_CALL) {
+                return;
+            }
+
             if (!isHigherPriority(notification->getCategory(), mNotification->getCategory())) {
                 return;
             }
@@ -30,12 +41,22 @@ void PhoneNotificationView::setNotification(std::shared_ptr<PhoneNotification> n
 
         presenter->play();
         mNotification = notification;
+
+        if (mNotification->isPhoneAlarm()) {
+            mPhoneAlarmCounter = skPhoneAlarmPeriod;
+            mPhoneAlarmElapsedTicks = 0;
+            mPhoneAlarmMuted = false;
+        }
     }
 
     mNotification->markAsShown();
     mCounter = skTimeout;
 
     setCategoryStyle(mNotification->getCategory());
+
+    if (isPhoneAlarm()) {
+        setPhoneAlarmStyle();
+    }
 
     Unicode::fromUTF8(reinterpret_cast<const uint8_t *>(mNotification->getTitle().c_str()), titleBuffer, TITLE_SIZE);
     titleBuffer[TITLE_SIZE - 1] = 0; // ensure string termination
@@ -98,6 +119,75 @@ bool PhoneNotificationView::isCall()
     return false;
 }
 
+bool PhoneNotificationView::isPhoneAlarm()
+{
+    return mNotification != nullptr && mNotification->isPhoneAlarm();
+}
+
+void PhoneNotificationView::setPhoneAlarmStyle()
+{
+    // Button layout mirrors the incoming call screen (R1 primary in
+    // amber, L2 secondary in red, R2 mute in white), but the labels are
+    // the phone's own action labels for this alarm, so the buttons say
+    // what the phone will do. Which physical action dismisses and
+    // which snoozes was decided by the alarm handler and is stamped on
+    // the notification.
+    buttons.setL1(Buttons::NONE);
+    buttons.setL2(Buttons::RED);
+    buttons.setR1(Buttons::AMBER);
+    buttons.setR2(Buttons::WHITE);
+
+    const std::string &dismissLabel = mNotification->alarmPositiveIsSnooze() ?
+            mNotification->getNegativeAction() : mNotification->getPositiveAction();
+    const std::string &snoozeLabel = mNotification->alarmPositiveIsSnooze() ?
+            mNotification->getPositiveAction() : mNotification->getNegativeAction();
+
+    Unicode::fromUTF8(reinterpret_cast<const uint8_t *>(dismissLabel.empty() ? "Stop" : dismissLabel.c_str()),
+            labelAnswerBuffer, LABELANSWER_SIZE);
+    labelAnswerBuffer[LABELANSWER_SIZE - 1] = 0; // ensure string termination
+    labelAnswer.setVisible(true);
+
+    Unicode::fromUTF8(reinterpret_cast<const uint8_t *>(snoozeLabel.empty() ? "Snooze" : snoozeLabel.c_str()),
+            labelDeclineBuffer, LABELDECLINE_SIZE);
+    labelDeclineBuffer[LABELDECLINE_SIZE - 1] = 0; // ensure string termination
+    labelDecline.setVisible(true);
+
+    labelMute.setVisible(true);
+    labelEndCall.setVisible(false);
+
+    time.setVisible(true);
+
+    labelAnswer.invalidate();
+    labelDecline.invalidate();
+    labelMute.invalidate();
+    labelEndCall.invalidate();
+    time.invalidate();
+}
+
+void PhoneNotificationView::phoneAlarmDismiss()
+{
+    mNotification->markAsRead();
+    if (mNotification->alarmPositiveIsSnooze()) {
+        presenter->negAction(mNotification);
+    } else {
+        presenter->posAction(mNotification);
+    }
+    presenter->stopPlay();
+    presenter->close();
+}
+
+void PhoneNotificationView::phoneAlarmSnooze()
+{
+    mNotification->markAsRead();
+    if (mNotification->alarmPositiveIsSnooze()) {
+        presenter->posAction(mNotification);
+    } else {
+        presenter->negAction(mNotification);
+    }
+    presenter->stopPlay();
+    presenter->close();
+}
+
 void PhoneNotificationView::handleTickEvent()
 {
     if (mNotification == nullptr) {
@@ -116,6 +206,37 @@ void PhoneNotificationView::handleTickEvent()
             mIncominCallCounter = skIncominCallPeriod;
             presenter->play();
         }
+    } else if (isPhoneAlarm()) {
+        // Phone alarm: no 5-second timeout. The popup stays up and the
+        // alert replays on the ring cadence until the alarm is answered
+        // here or on the phone, or the safety cap is reached.
+        if (mNotification->isRead()) {
+            presenter->close();
+            return;
+        }
+
+        if (mPhoneAlarmElapsedTicks < skPhoneAlarmMaxTicks) {
+            mPhoneAlarmElapsedTicks++;
+        }
+        if (mPhoneAlarmElapsedTicks >= skPhoneAlarmMaxTicks) {
+            // Safety cap: stop ringing. The notification itself stays
+            // in the list, marked read.
+            mNotification->markAsRead();
+            presenter->stopPlay();
+            presenter->close();
+            return;
+        }
+
+        if (!mPhoneAlarmMuted) {
+            if (mPhoneAlarmCounter > 0) {
+                mPhoneAlarmCounter--;
+            }
+            if (mPhoneAlarmCounter == 0) {
+                // Restart notification sound/vibro
+                mPhoneAlarmCounter = skPhoneAlarmPeriod;
+                presenter->play();
+            }
+        }
     } else {
         if (mCounter > 0) {
             mCounter--;
@@ -130,6 +251,21 @@ void PhoneNotificationView::handleKeyEvent(uint8_t key)
 {
     if (mNotification == nullptr) {
         presenter->close();
+        return;
+    }
+
+    if (isPhoneAlarm()) {
+        // Same button layout as the incoming call screen: R1 takes the
+        // primary action (dismiss), L2 the secondary (snooze), R2 only
+        // silences the ringing and leaves the popup up.
+        if (key == Gui::Config::Button::R1) {
+            phoneAlarmDismiss();
+        } else if (key == Gui::Config::Button::L2) {
+            phoneAlarmSnooze();
+        } else if (key == Gui::Config::Button::R2) {
+            mPhoneAlarmMuted = true;
+            presenter->stopPlay();
+        }
         return;
     }
 

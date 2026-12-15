@@ -95,6 +95,12 @@ bool NotificationService::positiveAction(const std::shared_ptr<PhoneNotification
         return false;
     }
 
+    // The action went out: if it belonged to the ringing phone alarm,
+    // the alarm is answered as far as the watch is concerned.
+    if (notification->isPhoneAlarm()) {
+        mPhoneAlarmHandler.stopRinging(notification->getUid());
+    }
+
     return true;
 }
 
@@ -116,6 +122,12 @@ bool NotificationService::negativeAction(const std::shared_ptr<PhoneNotification
         }
     } else {
         return false;
+    }
+
+    // The action went out: if it belonged to the ringing phone alarm,
+    // the alarm is answered as far as the watch is concerned.
+    if (notification->isPhoneAlarm()) {
+        mPhoneAlarmHandler.stopRinging(notification->getUid());
     }
 
     return true;
@@ -329,6 +341,7 @@ void NotificationService::thread()
                 break;
             case EventID::EVT_ID_DISCONNECT:
                 mChrAndrNotifyRxCRC = 0;
+                mPhoneAlarmHandler.stopRinging();
                 mObserver.notify(&NotificationService::Callback::onNotificationRemoveAll);
                 break;
             default:
@@ -359,6 +372,7 @@ bool NotificationService::notifHandler(const NotifInfo &notif)
     if (notif.platform == PhoneNotification::Platform::IOS) {
 
         if (notif.action == ANCS::EventID::EventIDNotificationRemoved) {
+            mPhoneAlarmHandler.stopRinging(notif.uid);
             mObserver.notify(&NotificationService::Callback::onNotificationRemove, notif.uid);
             return true;
         } else if (notif.action == ANCS::EventID::EventIDNotificationAdded) {
@@ -400,6 +414,7 @@ bool NotificationService::notifHandler(const NotifInfo &notif)
     } else if (notif.platform == PhoneNotification::Platform::ANDROID) {
 
         if (notif.action == CANS::ActionID::ACTION_ID_NOTIFICATION_REMOVED) {
+            mPhoneAlarmHandler.stopRinging(notif.uid);
             mObserver.notify(&NotificationService::Callback::onNotificationRemove,
                     notif.uid);
             return true;
@@ -457,6 +472,12 @@ bool NotificationService::notifHandler(const NotifInfo &notif)
                 notif.uid, (uint32_t)nt, (uint32_t)lt);
         return true;
     }
+
+    // Hand the fully fetched notification to the phone alarm handler:
+    // a detected alarm is stamped onto the notification (the object is
+    // shared with the GUI) and starts ringing in the handler.
+    mPhoneAlarmHandler.onNotificationAdded(notification,
+            notification->getRxTimeMs());
 
     // Execute callback
     mObserver.notify(&NotificationService::Callback::onNotificationAdd,

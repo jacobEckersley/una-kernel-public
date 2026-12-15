@@ -772,7 +772,10 @@ bool Model::phoneNotificationIsActive()
         [](const std::shared_ptr<PhoneNotification>& notification) {
             return (!notification->isShown() && !notification->isRead()) ||
                 notification->getCategory() == PhoneNotification::Category::ACTIVE_CALL ||
-                notification->getCategory() == PhoneNotification::Category::INCOMING_CALL;
+                notification->getCategory() == PhoneNotification::Category::INCOMING_CALL ||
+                // A phone alarm stays active until it is answered (marked
+                // read): being shown does not retire it, it keeps ringing.
+                (notification->isPhoneAlarm() && !notification->isRead());
         });
 }
 
@@ -821,6 +824,15 @@ std::shared_ptr<PhoneNotification> Model::phoneNotificationGetNextActive()
     it = std::find_if(mPhoneNotifications.rbegin(), mPhoneNotifications.rend(),
         [](const std::shared_ptr<PhoneNotification>& notification) {
             return notification->getCategory() == PhoneNotification::Category::INCOMING_CALL;
+        });
+    if (it != mPhoneNotifications.rend()) {
+        return *it;
+    }
+
+    // Phone alarm (still ringing: shown but not yet answered)
+    it = std::find_if(mPhoneNotifications.rbegin(), mPhoneNotifications.rend(),
+        [](const std::shared_ptr<PhoneNotification>& notification) {
+            return notification->isPhoneAlarm() && !notification->isRead();
         });
     if (it != mPhoneNotifications.rend()) {
         return *it;
@@ -1572,14 +1584,16 @@ void Model::onDataEvent(const B2GEvent::PhoneNotificationAdd &evt)
 
 void Model::evictOldestPhoneNotification()
 {
-    // Oldest first (arrival order), but an ongoing/incoming call must not be
-    // pushed out by a notification burst. If every slot somehow holds a call,
-    // the oldest call is evicted anyway rather than dropping the new event.
+    // Oldest first (arrival order), but an ongoing/incoming call -- or a
+    // phone alarm that is still ringing -- must not be pushed out by a
+    // notification burst. If every slot somehow holds one of those, the
+    // oldest is evicted anyway rather than dropping the new event.
     auto it = std::find_if(mPhoneNotifications.begin(), mPhoneNotifications.end(),
         [](const std::shared_ptr<PhoneNotification> &notification) {
             auto category = notification->getCategory();
             return category != PhoneNotification::Category::ACTIVE_CALL &&
-                    category != PhoneNotification::Category::INCOMING_CALL;
+                    category != PhoneNotification::Category::INCOMING_CALL &&
+                    !(notification->isPhoneAlarm() && !notification->isRead());
         });
 
     if (it == mPhoneNotifications.end()) {

@@ -18,6 +18,7 @@
 #include "ParserANCS.hpp"
 #include "ParserCANS.hpp"
 #include "PhoneNotification.hpp"
+#include "PhoneAlarmHandler.hpp"
 #include "Observer.hpp"
 #include "OS.hpp"
 
@@ -73,6 +74,9 @@ private:
     bool mNotificationEnabled = false;
 
     bool mPhoneNotificationEnabled = false;
+
+    /// Detects phone alarms among the notifications and tracks ringing.
+    PhoneAlarmHandler mPhoneAlarmHandler;
 
     uint32_t mChrAndrNotifyRxCRC = 0;
 

@@ -85,6 +85,24 @@ public:
     bool isRead() { return read; }
 
     /**
+     * @brief   Mark this notification as a phone alarm going off.
+     * @param   positiveIsSnooze: whether the positive action is the
+     *          snooze one (the negative one is then the dismiss one).
+     *
+     * Set by Ble::PhoneAlarmHandler when it detects an alarm; the flag
+     * and the action mapping travel with the notification to the GUI,
+     * which gives it the alarm treatment (persistent ringing, Stop and
+     * Snooze buttons) instead of the one-shot notification popup.
+     */
+    void markAsPhoneAlarm(bool positiveIsSnooze)
+    {
+        phoneAlarm = true;
+        alarmPositiveActionIsSnooze = positiveIsSnooze;
+    }
+    bool isPhoneAlarm() const { return phoneAlarm; }
+    bool alarmPositiveIsSnooze() const { return alarmPositiveActionIsSnooze; }
+
+    /**
      * @brief Equality operator to compare two notifications.
      * @param other The other PhoneNotification object to compare.
      * @return 'true' if the notifications are equal, 'false' otherwise.
@@ -157,6 +175,8 @@ public:
             negativeAction = other.negativeAction;
             shown = other.shown;
             read = other.read;
+            phoneAlarm = other.phoneAlarm;
+            alarmPositiveActionIsSnooze = other.alarmPositiveActionIsSnooze;
         }
         return *this;
     }
@@ -175,6 +195,9 @@ protected:
 
     bool shown = false;         ///< Flag to mark notification as shown.
     bool read = false;          ///< Flag to mark notification as read.
+
+    bool phoneAlarm = false;    ///< Detected phone alarm (see Ble::PhoneAlarmHandler).
+    bool alarmPositiveActionIsSnooze = false; ///< For a phone alarm: the positive action snoozes, the negative one dismisses.
 
     friend class Ble::NotificationService;  // Class that creates PhoneNotification is a friend
 
