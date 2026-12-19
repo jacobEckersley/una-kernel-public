@@ -100,6 +100,9 @@ void SettingsView::handleKeyEvent(uint8_t key)
             case Gui::Config::Menu::Top::Settings::ID_RESET:
                 application().gotoSettingsResetScreenNoTransition();
                 break;
+            case Gui::Config::Menu::Top::Settings::ID_APP_VIBRATION:
+                application().gotoSettingsAppVibroScreenNoTransition();
+                break;
             case (Gui::Config::Menu::Top::Settings::ID_COUNT + 0):
                 if (mUseBleFCC) {
                     application().gotoBleTestFCCScreenNoTransition();
@@ -180,6 +183,22 @@ void SettingsView::update()
     pS->config(T_TEXT_RESET);
     pN = menu.getNotSelectedItem(Gui::Config::Menu::Top::Settings::ID_RESET);
     pN->config(T_TEXT_RESET);
+
+    // APP VIBRATION
+    // The per-app vibration list, one level up from its other home in the
+    // Vibration menu. There is no text resource for the label (the texts
+    // are generated), so it goes through the items' dynamic-text config
+    // like the app names in the list itself; the items copy the text.
+    {
+        touchgfx::Unicode::UnicodeChar label[32];
+        touchgfx::Unicode::fromUTF8(
+                reinterpret_cast<const uint8_t *>("App Vibration"), label,
+                32);
+        pS = menu.getSelectedItem(Gui::Config::Menu::Top::Settings::ID_APP_VIBRATION);
+        pS->config(label);
+        pN = menu.getNotSelectedItem(Gui::Config::Menu::Top::Settings::ID_APP_VIBRATION);
+        pN->config(label);
+    }
 
     if (mUseBleFCC) {
         pS = menu.getSelectedItem(Gui::Config::Menu::Top::Settings::ID_COUNT);

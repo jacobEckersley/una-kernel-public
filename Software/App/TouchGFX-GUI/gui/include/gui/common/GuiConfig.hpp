@@ -188,6 +188,7 @@ enum Id {
     ID_SENSORS,
     ID_DEVICE,
     ID_RESET,
+    ID_APP_VIBRATION,
 
     ID_COUNT,   // Number of items in the settings menu
     ID_DEFAULT = ID_CLOCK,
