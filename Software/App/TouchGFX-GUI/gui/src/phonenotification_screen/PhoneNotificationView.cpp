@@ -39,7 +39,7 @@ void PhoneNotificationView::setNotification(std::shared_ptr<PhoneNotification> n
             }
         }
 
-        presenter->play();
+        presenter->play(notification);
         mNotification = notification;
 
         if (mNotification->isPhoneAlarm()) {
@@ -211,7 +211,7 @@ void PhoneNotificationView::handleTickEvent()
         if (mIncominCallCounter == 0) {
             // Restart notification sound/vibro
             mIncominCallCounter = skIncominCallPeriod;
-            presenter->play();
+            presenter->play(mNotification);
         }
     } else if (isPhoneAlarm()) {
         // Phone alarm: no 5-second timeout. The popup stays up and the
@@ -241,7 +241,7 @@ void PhoneNotificationView::handleTickEvent()
             if (mPhoneAlarmCounter == 0) {
                 // Restart notification sound/vibro
                 mPhoneAlarmCounter = skPhoneAlarmPeriod;
-                presenter->play();
+                presenter->play(mNotification);
             }
         }
     } else {

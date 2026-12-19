@@ -54,6 +54,7 @@ set(KERNEL_LIB_SOURCES
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/SensorLayer/Core/SensorDataQueue.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Discovery/PeripheralLinkClients.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Services/PhoneAlarmHandler.cpp"
+    "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/Settings/NotificationVibro.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Services/AMS/ParserAMS.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Services/ANCS/ParserANCS.cpp"
     "${UNA_KERNEL_ROOT}/Software/Libs/Source/Components/External/BLE/Services/CAMS/ParserCAMS.cpp"
@@ -106,6 +107,7 @@ target_include_directories(una_host_test_support PUBLIC
     "${CMAKE_CURRENT_LIST_DIR}/include/Logger"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components"
+    "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/Settings"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/Shared"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/External"
     "${UNA_KERNEL_ROOT}/Software/Libs/Header/Components/External/Magnetometer"
@@ -160,6 +162,7 @@ add_executable(una-host-tests
     kernel/ParserCANS_test.cpp
     kernel/PhoneNotification_test.cpp
     kernel/PhoneAlarmHandler_test.cpp
+    kernel/NotificationVibro_test.cpp
     kernel/GuardPath_test.cpp
     kernel/HrSourceArbiter_test.cpp
     kernel/HrTracker_test.cpp

@@ -23,7 +23,7 @@
 struct WatchSettingsLocal {
 
     /// Settings version.
-    static constexpr uint8_t kVersion = 5;
+    static constexpr uint8_t kVersion = 6;
 
     /**
      * @brief GPS power mode enumeration.
@@ -116,6 +116,56 @@ struct WatchSettingsLocal {
          * @return 'true' if the configurations are not equal, 'false' otherwise.
          */
         bool operator!=(const Notification &other) const
+        {
+            return !(*this == other);
+        }
+    };
+
+    /**
+     * @brief Per-app notification vibration style entry.
+     * @note  One entry per app the user has given a style of its own. An
+     *        app with no entry gets the default style (VIBRO_LONG), which
+     *        is the one-second alert every notification used before per-app
+     *        styles existed. Only the vibration is per-app; the beep and
+     *        the master "Msg. & Calls" toggles stay global.
+     */
+    struct AppVibro {
+
+        /**
+         * @brief Vibration style enumeration.
+         * @note  The order is the order the settings screen cycles through
+         *        (Select advances to the next style, wrapping at the end).
+         */
+        enum Style {
+            VIBRO_SILENT = 0,   ///< No vibration at all.
+            VIBRO_SOFT,         ///< One soft bump.
+            VIBRO_SHORT,        ///< One sharp tick: a fraction of a second.
+            VIBRO_DOUBLE,       ///< Two clicks.
+            VIBRO_LONG,         ///< The full one-second alert (the default).
+
+            VIBRO_COUNT         ///< Total number of styles (for iteration).
+        };
+
+        std::string appId;              ///< Package name, as it arrives with the notification.
+        Style style = VIBRO_LONG;       ///< The style chosen for this app.
+
+        /**
+         * @brief Equality operator to compare two per-app style entries.
+         * @param other The other entry to compare.
+         * @return 'true' if the entries are equal, 'false' otherwise.
+         */
+        bool operator==(const AppVibro &other) const
+        {
+            return (appId == other.appId &&
+                    style == other.style);
+        }
+
+        /**
+         * @brief Inequality operator to compare two per-app style entries.
+         * @param other The other entry to compare.
+         * @return 'true' if the entries differ, 'false' otherwise.
+         */
+        bool operator!=(const AppVibro &other) const
         {
             return !(*this == other);
         }
@@ -234,6 +284,11 @@ struct WatchSettingsLocal {
     /// data, log streaming). Switched on the watch, in Settings > Device.
     bool developerMode = false;
 
+    // Added in version 6
+    /// Per-app notification vibration styles, in the order the user set
+    /// them. Apps without an entry use the default style (VIBRO_LONG).
+    std::vector<AppVibro> appVibro;
+
     /**
      * @brief Equality operator to compare two local settings configurations.
      * @param other The other SettingsLocal object to compare.
@@ -251,7 +306,8 @@ struct WatchSettingsLocal {
                 watchfaceAppId == other.watchfaceAppId &&
                 backlight == other.backlight &&
                 sleep == other.sleep &&
-                developerMode == other.developerMode);
+                developerMode == other.developerMode &&
+                appVibro == other.appVibro);
     }
 
     /**

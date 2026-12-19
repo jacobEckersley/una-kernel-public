@@ -2224,6 +2224,11 @@
 			<locationURI>PARENT-2-PROJECT_LOC/Libs/Header/Components/Settings/SettingsLocalManager.hpp</locationURI>
 		</link>
 		<link>
+			<name>Libs/Header/Components/Settings/NotificationVibro.hpp</name>
+			<type>1</type>
+			<locationURI>PARENT-2-PROJECT_LOC/Libs/Header/Components/Settings/NotificationVibro.hpp</locationURI>
+		</link>
+		<link>
 			<name>Libs/Header/Components/Settings/SettingsManager.hpp</name>
 			<type>1</type>
 			<locationURI>PARENT-2-PROJECT_LOC/Libs/Header/Components/Settings/SettingsManager.hpp</locationURI>
@@ -3177,6 +3182,11 @@
 			<name>Libs/Source/Components/Settings/SettingsLocalManager.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-2-PROJECT_LOC/Libs/Source/Components/Settings/SettingsLocalManager.cpp</locationURI>
+		</link>
+		<link>
+			<name>Libs/Source/Components/Settings/NotificationVibro.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-2-PROJECT_LOC/Libs/Source/Components/Settings/NotificationVibro.cpp</locationURI>
 		</link>
 		<link>
 			<name>Libs/Source/Components/Settings/SettingsManager.cpp</name>

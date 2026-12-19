@@ -74,6 +74,8 @@
 #include <gui/settingssounds_screen/SettingsSoundsPresenter.hpp>
 #include <gui/settingsvibration_screen/SettingsVibrationView.hpp>
 #include <gui/settingsvibration_screen/SettingsVibrationPresenter.hpp>
+#include <gui/settingsappvibro_screen/SettingsAppVibroView.hpp>
+#include <gui/settingsappvibro_screen/SettingsAppVibroPresenter.hpp>
 #include <gui/settingsgnss_screen/SettingsGNSSView.hpp>
 #include <gui/settingsgnss_screen/SettingsGNSSPresenter.hpp>
 #include <gui/settingssensors_screen/SettingsSensorsView.hpp>
@@ -167,6 +169,7 @@ public:
             touchgfx::meta::TypeList< SettingsPhone2View,
             touchgfx::meta::TypeList< SettingsSoundsView,
             touchgfx::meta::TypeList< SettingsVibrationView,
+            touchgfx::meta::TypeList< SettingsAppVibroView,
             touchgfx::meta::TypeList< SettingsGNSSView,
             touchgfx::meta::TypeList< SettingsSensorsView,
             touchgfx::meta::TypeList< SettingsCompassView,
@@ -230,6 +233,7 @@ public:
             touchgfx::meta::TypeList< SettingsPhone2Presenter,
             touchgfx::meta::TypeList< SettingsSoundsPresenter,
             touchgfx::meta::TypeList< SettingsVibrationPresenter,
+            touchgfx::meta::TypeList< SettingsAppVibroPresenter,
             touchgfx::meta::TypeList< SettingsGNSSPresenter,
             touchgfx::meta::TypeList< SettingsSensorsPresenter,
             touchgfx::meta::TypeList< SettingsCompassPresenter,

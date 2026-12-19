@@ -71,6 +71,8 @@
 #include <gui/settingssounds_screen/SettingsSoundsPresenter.hpp>
 #include <gui/settingsvibration_screen/SettingsVibrationView.hpp>
 #include <gui/settingsvibration_screen/SettingsVibrationPresenter.hpp>
+#include <gui/settingsappvibro_screen/SettingsAppVibroView.hpp>
+#include <gui/settingsappvibro_screen/SettingsAppVibroPresenter.hpp>
 #include <gui/settingsgnss_screen/SettingsGNSSView.hpp>
 #include <gui/settingsgnss_screen/SettingsGNSSPresenter.hpp>
 #include <gui/settingssensors_screen/SettingsSensorsView.hpp>
@@ -530,6 +532,19 @@ void FrontendApplicationBase::gotoSettingsVibrationScreenNoTransition()
 void FrontendApplicationBase::gotoSettingsVibrationScreenNoTransitionImpl()
 {
     touchgfx::makeTransition<SettingsVibrationView, SettingsVibrationPresenter, touchgfx::NoTransition, Model >(&currentScreen, &currentPresenter, frontendHeap, &currentTransition, &model);
+}
+
+// SettingsAppVibro
+
+void FrontendApplicationBase::gotoSettingsAppVibroScreenNoTransition()
+{
+    transitionCallback = touchgfx::Callback<FrontendApplicationBase>(this, &FrontendApplicationBase::gotoSettingsAppVibroScreenNoTransitionImpl);
+    pendingScreenTransitionCallback = &transitionCallback;
+}
+
+void FrontendApplicationBase::gotoSettingsAppVibroScreenNoTransitionImpl()
+{
+    touchgfx::makeTransition<SettingsAppVibroView, SettingsAppVibroPresenter, touchgfx::NoTransition, Model >(&currentScreen, &currentPresenter, frontendHeap, &currentTransition, &model);
 }
 
 // SettingsGNSS

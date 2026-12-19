@@ -17,7 +17,9 @@
 namespace Settings
 {
 
-class LocalManager : public Settings::ManagerBase<WatchSettingsLocal> {
+/// Buffer is larger than the base default: the per-app vibration styles
+/// (version 6) grow the JSON with the number of apps the user has styled.
+class LocalManager : public Settings::ManagerBase<WatchSettingsLocal, 4096> {
 public:
     static LocalManager& GetInstance()
     {

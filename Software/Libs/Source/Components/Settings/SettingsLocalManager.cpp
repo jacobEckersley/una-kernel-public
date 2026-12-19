@@ -6,7 +6,7 @@
  *
  * @code{.json}
  * {
- *   "version":5,
+ *   "version":6,
  *   "alertMute":false,
  *   "watchFaceId":"A1C0F5D38B26E479",
  *   "gpsPwrMode":0,
@@ -38,12 +38,17 @@
  *     "mon":{"start":1320,"end":420},
  *     ...
  *     "sun":{"start":1320,"end":420}
- *   }
+ *   },
+ *   "appVibro":[
+ *     {"app":"com.example.chat","style":2},
+ *     ...
+ *   ]
  * }
  * @endcode
  */
 
 #include "SettingsLocalManager.hpp"
+#include "NotificationVibro.hpp"
 
 #define LOG_MODULE_PRX      "Settings.Local"
 #define LOG_MODULE_LEVEL    LOG_LEVEL_DEBUG
@@ -73,7 +78,7 @@ constexpr const char *kDayKeys[WatchSettingsLocal::Sleep::kDays] = {
 } // namespace
 
 LocalManager::LocalManager() :
-        Settings::ManagerBase<WatchSettingsLocal>(SETTINGS_LOCAL_FILE_FULL_PATH)
+        Settings::ManagerBase<WatchSettingsLocal, 4096>(SETTINGS_LOCAL_FILE_FULL_PATH)
 {
 }
 
@@ -166,6 +171,38 @@ bool LocalManager::parse(const char*         buff,
 
     // Version 5. Absent in older files, which leaves it off.
     r.get("developerMode", settings.developerMode);
+
+    // Version 6. Absent in older files, which leaves every app at the
+    // default style. Entries with an empty app id or a style this firmware
+    // does not know are skipped rather than stored: they were not written
+    // by this firmware, and keeping one would show a style the settings
+    // screen cannot name.
+    size_t appVibroCount = 0;
+    if (r.getArrayLength("appVibro", appVibroCount)) {
+        char key[48];
+        for (size_t i = 0; i < appVibroCount &&
+                settings.appVibro.size() < NotificationVibro::skMaxEntries; ++i) {
+            std::string_view appId;
+            std::snprintf(key, sizeof(key), "appVibro[%u].app",
+                    static_cast<unsigned>(i));
+            if (!r.get(key, appId) || appId.empty()) {
+                continue;
+            }
+
+            uint8_t style = 0;
+            std::snprintf(key, sizeof(key), "appVibro[%u].style",
+                    static_cast<unsigned>(i));
+            if (!r.get(key, style) ||
+                    style >= WatchSettingsLocal::AppVibro::VIBRO_COUNT) {
+                continue;
+            }
+
+            WatchSettingsLocal::AppVibro entry;
+            entry.appId.assign(appId);
+            entry.style = static_cast<WatchSettingsLocal::AppVibro::Style>(style);
+            settings.appVibro.push_back(entry);
+        }
+    }
 
     r.get("sleep.schedule",         settings.sleep.schedule);
     r.get("sleep.active",            settings.sleep.active);
@@ -265,6 +302,15 @@ size_t LocalManager::create(const WatchSettingsLocal& settings,
             SDK::JsonStreamWriter::KeyedMapScope day{w, kDayKeys[d]};
             w.add("start", settings.sleep.days[d].startMin);
             w.add("end", settings.sleep.days[d].endMin);
+        }
+    }
+
+    {
+        SDK::JsonStreamWriter::KeyedArrayScope a{w, "appVibro"};
+        for (const WatchSettingsLocal::AppVibro &entry : settings.appVibro) {
+            SDK::JsonStreamWriter::MapScope m{w};
+            w.add("app", entry.appId.c_str());
+            w.add("style", static_cast<uint8_t>(entry.style));
         }
     }
 

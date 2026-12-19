@@ -4,6 +4,8 @@
 #include <gui/topmenu_screen/TopMenuOrder.hpp>
 #include <algorithm>
 
+#include "NotificationVibro.hpp"
+
 #if !defined(SIMULATOR)
 #include <TouchGFXHAL.hpp>
 #endif
@@ -704,7 +706,7 @@ void Model::bleStopFCC()
 
 
 // BLE Phone notification
-void Model::phoneNotificationPlay()
+void Model::phoneNotificationPlay(const std::shared_ptr<PhoneNotification> &notification)
 {
     // Muted means no alerting of any kind, lighting the screen included: a
     // notification must not glow in a cinema or a dark bedroom. Only the
@@ -719,11 +721,22 @@ void Model::phoneNotificationPlay()
     mBackend.sendEventToBackend(G2BEvent::BacklightCtrl {true, 1000});
 
     if (mSettings.local.vibro.msgCalls) {
-        G2BEvent::VibroCtrl vdata {};
-        vdata.notes[0].effect = Interface::IVibro::ALERT_1000MS_100;
-        vdata.num = 1;
-        mBackend.sendEventToBackend(vdata);
-        mNotificationVibroStarted = true;
+        // The vibration is per-app: the style stored for the sending app
+        // (Settings > Vibration > Notifications) decides the effect, with
+        // the one-second alert as the default. A phone alarm always gets
+        // the full alert -- see Settings::NotificationVibro. Only the
+        // vibration is per-app; the beep below stays as it was.
+        const Interface::IVibro::Effect effect = notification
+            ? Settings::NotificationVibro::effectFor(mSettings.local,
+                    notification->getAppId(), notification->isPhoneAlarm())
+            : Interface::IVibro::ALERT_1000MS_100;
+        if (effect != Interface::IVibro::NO_EFFECT) {
+            G2BEvent::VibroCtrl vdata {};
+            vdata.notes[0].effect = effect;
+            vdata.num = 1;
+            mBackend.sendEventToBackend(vdata);
+            mNotificationVibroStarted = true;
+        }
     }
 
     if (mSettings.local.sound.msgCalls) {

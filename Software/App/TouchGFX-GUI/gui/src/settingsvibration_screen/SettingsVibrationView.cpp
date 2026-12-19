@@ -33,6 +33,13 @@ void SettingsVibrationView::setupScreen()
     pS->setMsgTypedTextId(T_TMP_SEMIBOLD_25);
     setAlerts(mAlerts);
 
+    // PER-APP NOTIFICATION STYLES
+    pS = menu.getSelectedItem(Gui::Config::Menu::Top::Settings::Vibration::ID_PER_APP);
+    pS->config(T_TEXT_NOTIFICATIONS);
+    MenuItemNotSelected *pN = nullptr;
+    pN = menu.getNotSelectedItem(Gui::Config::Menu::Top::Settings::Vibration::ID_PER_APP);
+    pN->config(T_TEXT_NOTIFICATIONS);
+
     menu.invalidate();
 }
 
@@ -120,6 +127,9 @@ void SettingsVibrationView::handleKeyEvent(uint8_t key)
                 mAlerts = !mAlerts;
                 setAlerts(mAlerts);
                 presenter->saveAlerts(mAlerts);
+                break;
+            case Gui::Config::Menu::Top::Settings::Vibration::ID_PER_APP:
+                application().gotoSettingsAppVibroScreenNoTransition();
                 break;
             default:
                 break;

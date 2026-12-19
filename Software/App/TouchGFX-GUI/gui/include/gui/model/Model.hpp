@@ -107,7 +107,7 @@ public:
     void bleStopFCC();
 
     // BLE Phone notification
-    void phoneNotificationPlay();
+    void phoneNotificationPlay(const std::shared_ptr<PhoneNotification> &notification);
     void phoneNotificationStop();
     bool phoneNotificationIsActive();
     void phoneNotificationClearAll();

@@ -113,6 +113,9 @@ public:
     // SettingsVibration
     void gotoSettingsVibrationScreenNoTransition();
 
+    // SettingsAppVibro
+    void gotoSettingsAppVibroScreenNoTransition();
+
     // SettingsGNSS
     void gotoSettingsGNSSScreenNoTransition();
 
@@ -270,6 +273,9 @@ protected:
 
     // SettingsVibration
     void gotoSettingsVibrationScreenNoTransitionImpl();
+
+    // SettingsAppVibro
+    void gotoSettingsAppVibroScreenNoTransitionImpl();
 
     // SettingsGNSS
     void gotoSettingsGNSSScreenNoTransitionImpl();
