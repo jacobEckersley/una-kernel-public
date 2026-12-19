@@ -69,6 +69,28 @@ TEST(PhoneNotification, HasSameContentComparesVisibleText)
     EXPECT_FALSE(a.hasSameContent(newTitle));
 }
 
+TEST(PhoneNotification, AppNameDefaultsEmptyAndTravelsWithTheObject)
+{
+    // Notifications built without a name (every iOS one, and Android ones
+    // whose phone does not answer the app-name attribute) carry an empty
+    // name; the screens fall back to the package name for those.
+    PhoneNotification plain = Make(1000, PhoneNotification::Platform::ANDROID,
+            42, "Chat", "hello");
+    EXPECT_TRUE(plain.getAppName().empty());
+
+    std::tm ts {};
+    PhoneNotification named(1000, PhoneNotification::Platform::ANDROID, 42,
+            PhoneNotification::Category::MESSAGE, ts, "Chat", "sub", "hello",
+            "app.id", "OK", "Clear", "Chat App");
+    EXPECT_EQ(named.getAppName(), "Chat App");
+
+    // Assignment (how stored notifications get replaced on re-fetch) must
+    // carry the name across.
+    PhoneNotification copy;
+    copy = named;
+    EXPECT_EQ(copy.getAppName(), "Chat App");
+}
+
 TEST(PhoneNotification, HasSameContentDetectsCategoryChange)
 {
     // A call-state transition (incoming -> missed) often changes nothing but

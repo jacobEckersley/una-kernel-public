@@ -424,9 +424,10 @@ bool NotificationService::notifHandler(const NotifInfo &notif)
 
         notification->category = androidGetCategory(static_cast<CANS::CategoryID>(notif.category));
 
-        std::array<CANS::AttrInfo, 6> baseAttrList =
+        std::array<CANS::AttrInfo, 7> baseAttrList =
         {{
             {CANS::AttributeID::ATTRIBUTE_ID_APP_ID, 32, {}},
+            {CANS::AttributeID::ATTRIBUTE_ID_APP_NAME, 32, {}},
             {CANS::AttributeID::ATTRIBUTE_ID_TITLE, 255, {}},
             {CANS::AttributeID::ATTRIBUTE_ID_SUBTITLE, 255, {}},
             {CANS::AttributeID::ATTRIBUTE_ID_TIMESTAMP, 16, {}},
@@ -638,6 +639,7 @@ bool NotificationService::androidFetchAttr(CANS::AttrInfo *attrs,
                 notification->appId = attr.strv;
                 break;
             case CANS::ATTRIBUTE_ID_APP_NAME:
+                notification->appName = attr.strv;
                 break;
             case CANS::ATTRIBUTE_ID_TIMESTAMP:
                 notification->timestamp = CANS::ConvertDateToTm(attr.strv.data(),

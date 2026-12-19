@@ -57,9 +57,19 @@ Interface::IVibro::Effect NotificationVibro::effectFor(
 void NotificationVibro::setStyle(WatchSettingsLocal &settings,
         const std::string &appId, WatchSettingsLocal::AppVibro::Style style)
 {
+    setStyle(settings, appId, style, "");
+}
+
+void NotificationVibro::setStyle(WatchSettingsLocal &settings,
+        const std::string &appId, WatchSettingsLocal::AppVibro::Style style,
+        const std::string &appName)
+{
     for (WatchSettingsLocal::AppVibro &entry : settings.appVibro) {
         if (entry.appId == appId) {
             entry.style = style;
+            if (!appName.empty()) {
+                entry.appName = appName;
+            }
             return;
         }
     }
@@ -70,6 +80,7 @@ void NotificationVibro::setStyle(WatchSettingsLocal &settings,
 
     WatchSettingsLocal::AppVibro entry;
     entry.appId = appId;
+    entry.appName = appName;
     entry.style = style;
     settings.appVibro.push_back(entry);
 }

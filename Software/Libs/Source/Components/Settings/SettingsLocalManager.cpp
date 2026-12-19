@@ -6,7 +6,7 @@
  *
  * @code{.json}
  * {
- *   "version":6,
+ *   "version":7,
  *   "alertMute":false,
  *   "watchFaceId":"A1C0F5D38B26E479",
  *   "gpsPwrMode":0,
@@ -40,7 +40,7 @@
  *     "sun":{"start":1320,"end":420}
  *   },
  *   "appVibro":[
- *     {"app":"com.example.chat","style":2},
+ *     {"app":"com.example.chat","name":"Chat","style":2},
  *     ...
  *   ]
  * }
@@ -176,7 +176,9 @@ bool LocalManager::parse(const char*         buff,
     // default style. Entries with an empty app id or a style this firmware
     // does not know are skipped rather than stored: they were not written
     // by this firmware, and keeping one would show a style the settings
-    // screen cannot name.
+    // screen cannot name. The friendly "name" is version 7: absent in
+    // older files, which leaves it empty and the screens fall back to the
+    // package name.
     size_t appVibroCount = 0;
     if (r.getArrayLength("appVibro", appVibroCount)) {
         char key[48];
@@ -199,6 +201,14 @@ bool LocalManager::parse(const char*         buff,
 
             WatchSettingsLocal::AppVibro entry;
             entry.appId.assign(appId);
+
+            std::string_view appName;
+            std::snprintf(key, sizeof(key), "appVibro[%u].name",
+                    static_cast<unsigned>(i));
+            if (r.get(key, appName)) {
+                entry.appName.assign(appName);
+            }
+
             entry.style = static_cast<WatchSettingsLocal::AppVibro::Style>(style);
             settings.appVibro.push_back(entry);
         }
@@ -310,6 +320,7 @@ size_t LocalManager::create(const WatchSettingsLocal& settings,
         for (const WatchSettingsLocal::AppVibro &entry : settings.appVibro) {
             SDK::JsonStreamWriter::MapScope m{w};
             w.add("app", entry.appId.c_str());
+            w.add("name", entry.appName.c_str());
             w.add("style", static_cast<uint8_t>(entry.style));
         }
     }

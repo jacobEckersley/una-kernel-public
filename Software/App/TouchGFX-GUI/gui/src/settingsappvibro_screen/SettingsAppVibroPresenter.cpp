@@ -30,9 +30,16 @@ void SettingsAppVibroPresenter::activate()
 
         const std::string &appId = notification->getAppId();
         bool known = false;
-        for (const WatchSettingsLocal::AppVibro &app : mApps) {
+        for (WatchSettingsLocal::AppVibro &app : mApps) {
             if (app.appId == appId) {
                 known = true;
+                // A stored entry may predate friendly names (or its app
+                // never sent one before): borrow the name this
+                // notification carried for display. It is written back
+                // the next time the app's style is stored.
+                if (app.appName.empty()) {
+                    app.appName = notification->getAppName();
+                }
                 break;
             }
         }
@@ -40,6 +47,7 @@ void SettingsAppVibroPresenter::activate()
         if (!known) {
             WatchSettingsLocal::AppVibro entry;
             entry.appId = appId;
+            entry.appName = notification->getAppName();
             entry.style = WatchSettingsLocal::AppVibro::VIBRO_LONG;
             mApps.push_back(entry);
         }
@@ -73,7 +81,8 @@ WatchSettingsLocal::AppVibro::Style SettingsAppVibroPresenter::cycleStyle(int16_
     mApps[index].style = style;
 
     WatchSettingsLocal sett = model->getLocalSettings();
-    Settings::NotificationVibro::setStyle(sett, mApps[index].appId, style);
+    Settings::NotificationVibro::setStyle(sett, mApps[index].appId, style,
+            mApps[index].appName);
     model->saveLocalSettings(sett);
 
     return style;

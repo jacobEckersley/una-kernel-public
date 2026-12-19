@@ -81,6 +81,18 @@ public:
      */
     static void setStyle(WatchSettingsLocal &settings, const std::string &appId,
             WatchSettingsLocal::AppVibro::Style style);
+
+    /**
+     * @brief   Store the style for an app, along with its friendly name.
+     * @param   appName: the app's human-readable name, as last seen on one
+     *          of its notifications. An empty name never erases a stored
+     *          one: not every fetch carries a name, and losing the name
+     *          would drop the settings list back to package names.
+     * @note    Same storage rules as setStyle() above.
+     */
+    static void setStyle(WatchSettingsLocal &settings, const std::string &appId,
+            WatchSettingsLocal::AppVibro::Style style,
+            const std::string &appName);
 };
 
 } /* namespace Settings */

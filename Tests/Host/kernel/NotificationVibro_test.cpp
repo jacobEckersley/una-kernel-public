@@ -128,3 +128,42 @@ TEST(NotificationVibro, SettingsEqualityCoversAppVibro)
     NVibro::setStyle(b, "com.example.chat", Style::VIBRO_SHORT);
     EXPECT_NE(a, b);
 }
+
+TEST(NotificationVibro, SetStyleWithNameStoresTheFriendlyName)
+{
+    WatchSettingsLocal settings;
+    NVibro::setStyle(settings, "com.example.chat", Style::VIBRO_SHORT,
+            "Chat");
+
+    ASSERT_EQ(settings.appVibro.size(), 1u);
+    EXPECT_EQ(settings.appVibro[0].appName, "Chat");
+    EXPECT_EQ(settings.appVibro[0].style, Style::VIBRO_SHORT);
+}
+
+TEST(NotificationVibro, SetStyleWithoutNameKeepsTheStoredName)
+{
+    // The plain setStyle (no name) must not erase a name learned earlier:
+    // callers that never see notifications use it too.
+    WatchSettingsLocal settings;
+    NVibro::setStyle(settings, "com.example.chat", Style::VIBRO_SHORT,
+            "Chat");
+    NVibro::setStyle(settings, "com.example.chat", Style::VIBRO_DOUBLE);
+
+    ASSERT_EQ(settings.appVibro.size(), 1u);
+    EXPECT_EQ(settings.appVibro[0].appName, "Chat");
+    EXPECT_EQ(settings.appVibro[0].style, Style::VIBRO_DOUBLE);
+}
+
+TEST(NotificationVibro, SetStyleWithNewNameUpdatesItButEmptyNameDoesNot)
+{
+    WatchSettingsLocal settings;
+    NVibro::setStyle(settings, "com.example.chat", Style::VIBRO_SHORT,
+            "Chat");
+    NVibro::setStyle(settings, "com.example.chat", Style::VIBRO_SOFT,
+            "Chat App");
+    EXPECT_EQ(settings.appVibro[0].appName, "Chat App");
+
+    // A fetch that carried no name must not clear the stored one.
+    NVibro::setStyle(settings, "com.example.chat", Style::VIBRO_LONG, "");
+    EXPECT_EQ(settings.appVibro[0].appName, "Chat App");
+}

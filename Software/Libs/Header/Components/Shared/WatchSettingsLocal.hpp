@@ -23,7 +23,7 @@
 struct WatchSettingsLocal {
 
     /// Settings version.
-    static constexpr uint8_t kVersion = 6;
+    static constexpr uint8_t kVersion = 7;
 
     /**
      * @brief GPS power mode enumeration.
@@ -147,6 +147,7 @@ struct WatchSettingsLocal {
         };
 
         std::string appId;              ///< Package name, as it arrives with the notification.
+        std::string appName;            ///< Last-seen friendly name for the app (empty when the phone never sent one).
         Style style = VIBRO_LONG;       ///< The style chosen for this app.
 
         /**
@@ -157,6 +158,7 @@ struct WatchSettingsLocal {
         bool operator==(const AppVibro &other) const
         {
             return (appId == other.appId &&
+                    appName == other.appName &&
                     style == other.style);
         }
 

@@ -57,16 +57,18 @@ void SettingsAppVibroView::setStyle(int16_t index,
 
 void SettingsAppVibroView::configRow(int16_t index)
 {
-    // The row shows the package name as it arrives with the notification
-    // (there is no friendlier name on the watch) and the style as the tip
-    // under it. Both are plain strings, so they go through the items'
-    // dynamic-text config; the buffers only have to live for the call,
-    // the items copy the text into their own. The size matches the menu
-    // items' text buffer (TEXT_SIZE in the item base classes).
+    // The row shows the app's friendly name when the phone sent one with
+    // its notifications, and the package name otherwise, with the style
+    // as the tip under it. Both are plain strings, so they go through the
+    // items' dynamic-text config; the buffers only have to live for the
+    // call, the items copy the text into their own. The size matches the
+    // menu items' text buffer (TEXT_SIZE in the item base classes).
     static constexpr uint16_t kTextSize = 32;
+    const std::string &label = mApps[index].appName.empty() ?
+            mApps[index].appId : mApps[index].appName;
     touchgfx::Unicode::UnicodeChar appBuffer[kTextSize];
     touchgfx::Unicode::fromUTF8(
-            reinterpret_cast<const uint8_t *>(mApps[index].appId.c_str()),
+            reinterpret_cast<const uint8_t *>(label.c_str()),
             appBuffer, kTextSize);
 
     touchgfx::Unicode::UnicodeChar styleBuffer[kTextSize];

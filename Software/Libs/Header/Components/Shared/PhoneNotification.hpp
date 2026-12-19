@@ -53,10 +53,11 @@ public:
     PhoneNotification(uint32_t rxms, Platform platform, uint32_t uid,
             Category category, const std::tm &timestamp, const char *title,
             const char *subTitle, const char *msg, const char *appId,
-            const char *positiveAction, const char *negativeAction) :
+            const char *positiveAction, const char *negativeAction,
+            const char *appName = "") :
             rxTimeMs(rxms), platform(platform), uid(uid), category(category),
             timestamp(timestamp), title(title), subTitle(subTitle), msg(msg),
-            appId(appId), positiveAction(positiveAction),
+            appId(appId), appName(appName), positiveAction(positiveAction),
             negativeAction(negativeAction)
     {
     }
@@ -76,6 +77,7 @@ public:
     const std::string& getSubTitle() const { return subTitle; }
     const std::string& getMsg() const { return msg; }
     const std::string& getAppId() const { return appId; }
+    const std::string& getAppName() const { return appName; }
     const std::string& getPositiveAction() const { return positiveAction; }
     const std::string& getNegativeAction() const { return negativeAction; }
 
@@ -171,6 +173,7 @@ public:
             subTitle = other.subTitle;
             msg = other.msg;
             appId = other.appId;
+            appName = other.appName;
             positiveAction = other.positiveAction;
             negativeAction = other.negativeAction;
             shown = other.shown;
@@ -190,6 +193,7 @@ protected:
     std::string subTitle;       ///< Subtitle providing additional context for the notification.
     std::string msg;            ///< Main content or message of the notification.
     std::string appId;          ///< Identifier for the application associated with the notification.
+    std::string appName;        ///< Human-readable name of the application (Android CANS attribute 0x06; empty when the phone does not provide one).
     std::string positiveAction; ///< Action to perform for a positive response (e.g., "Accept").
     std::string negativeAction; ///< Action to perform for a negative response (e.g., "Decline").
 
