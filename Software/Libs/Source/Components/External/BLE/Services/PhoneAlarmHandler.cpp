@@ -49,12 +49,24 @@ bool PhoneAlarmHandler::isPhoneAlarm(const PhoneNotification &notification)
         return false;
     }
 
-    // ... with one exception: a clock app also posts an "upcoming
-    // alarm" reminder ahead of the real thing (Jacob's phone: 15
-    // minutes before), and that reminder must not ring -- only the
-    // firing alarm may. The label check above runs first, so a
-    // notification carrying real Snooze+Dismiss actions rings even if
-    // its text happens to mention minutes.
+    // ... with two exceptions. A clock app also posts clock notices
+    // that are not the alarm firing:
+    //
+    // - an "upcoming alarm" reminder ahead of the real thing (Jacob's
+    //   phone: 15 minutes before) -- that reminder must not ring, only
+    //   the firing alarm may;
+    // - the notice it swaps in when an alarm is snoozed on the phone,
+    //   which arrives with no title and no text at all (the watch
+    //   shows "No Title" and nothing else, confirmed on Jacob's
+    //   Samsung). A firing alarm always carries its label or time as
+    //   a title, so a title-less clock notice is never the alarm.
+    //
+    // The label check above runs first, so a notification carrying
+    // real Snooze+Dismiss actions rings even if it trips either
+    // exception.
+    if (notification.getTitle().empty()) {
+        return false;
+    }
     return !isUpcomingAlarmReminder(notification);
 }
 

@@ -97,6 +97,27 @@ TEST(PhoneAlarmHandler, ReminderDoesNotStartRinging)
     EXPECT_FALSE(reminder->isPhoneAlarm());
 }
 
+TEST(PhoneAlarmHandler, TitlelessClockNoticeDoesNotRing)
+{
+    // Samsung's snoozed notice: when an alarm is snoozed on the phone,
+    // the clock swaps in a notice with no title and no text at all
+    // (the watch showed "No Title" and nothing else). A firing alarm
+    // always carries a title, so this is never the alarm.
+    auto snoozed = Make("com.sec.android.app.clockpackage", "", "", 42,
+            PhoneNotification::Category::MESSAGE, "", "");
+    EXPECT_FALSE(Ble::PhoneAlarmHandler::isPhoneAlarm(*snoozed));
+}
+
+TEST(PhoneAlarmHandler, TitlelessNoticeDoesNotStartRinging)
+{
+    Ble::PhoneAlarmHandler handler;
+    auto snoozed = Make("com.sec.android.app.clockpackage", "", "", 5,
+            PhoneNotification::Category::MESSAGE, "", "");
+    EXPECT_FALSE(handler.onNotificationAdded(snoozed, 1000));
+    EXPECT_FALSE(handler.isRinging());
+    EXPECT_FALSE(snoozed->isPhoneAlarm());
+}
+
 TEST(PhoneAlarmHandler, OrdinaryMessageIsNotAnAlarm)
 {
     auto n = Make("com.whatsapp", "Reply", "Mark as read");
