@@ -111,6 +111,7 @@ private:
     uint32_t mRingStartMs = 0;
 
     static bool isKnownClockApp(const std::string &appId);
+    static bool isUpcomingAlarmReminder(const PhoneNotification &notification);
     static bool hasAlarmActionLabels(const PhoneNotification &notification);
     static bool isSnoozeLabel(const std::string &label);
     static bool isDismissLabel(const std::string &label);

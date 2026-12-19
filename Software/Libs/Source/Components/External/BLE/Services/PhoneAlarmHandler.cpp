@@ -45,7 +45,39 @@ bool PhoneAlarmHandler::isPhoneAlarm(const PhoneNotification &notification)
     // this is allowed to stand on its own. (The labels above cannot be
     // required as well: they are localized by the phone, so a non-English
     // clock would fail the label check while its alarm is real.)
-    return isKnownClockApp(notification.getAppId());
+    if (!isKnownClockApp(notification.getAppId())) {
+        return false;
+    }
+
+    // ... with one exception: a clock app also posts an "upcoming
+    // alarm" reminder ahead of the real thing (Jacob's phone: 15
+    // minutes before), and that reminder must not ring -- only the
+    // firing alarm may. The label check above runs first, so a
+    // notification carrying real Snooze+Dismiss actions rings even if
+    // its text happens to mention minutes.
+    return !isUpcomingAlarmReminder(notification);
+}
+
+bool PhoneAlarmHandler::isUpcomingAlarmReminder(const PhoneNotification &notification)
+{
+    // The reminder gives itself away in its text: it talks ABOUT a
+    // future alarm ("Upcoming alarm", "in 15 minutes", "in 15 min"),
+    // where the firing alarm's text is just the alarm's own label and
+    // time. Match case-insensitively across title, subtitle, and body.
+    static constexpr std::array<const char *, 3> skReminderMarkers = {{
+        "upcoming",
+        "minutes",
+        " min",
+    }};
+
+    for (const char *marker : skReminderMarkers) {
+        if (labelContains(notification.getTitle(), marker) ||
+                labelContains(notification.getSubTitle(), marker) ||
+                labelContains(notification.getMsg(), marker)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool PhoneAlarmHandler::positiveActionIsSnooze(const PhoneNotification &notification)

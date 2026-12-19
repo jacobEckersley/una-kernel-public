@@ -21,12 +21,13 @@ std::shared_ptr<PhoneNotification> Make(const char *appId,
         const char *positiveAction, const char *negativeAction,
         uint32_t uid = 42,
         PhoneNotification::Category category =
-                PhoneNotification::Category::MESSAGE)
+                PhoneNotification::Category::MESSAGE,
+        const char *title = "Alarm", const char *msg = "08:00")
 {
     std::tm ts {};
     return std::make_shared<PhoneNotification>(1000,
             PhoneNotification::Platform::ANDROID, uid, category, ts,
-            "Alarm", "", "08:00", appId, positiveAction, negativeAction);
+            title, "", msg, appId, positiveAction, negativeAction);
 }
 
 } // namespace
@@ -57,6 +58,43 @@ TEST(PhoneAlarmHandler, LabelMatchingIsCaseInsensitive)
 {
     auto n = Make("com.example.fancy.clock", "SNOOZE", "DISMISS");
     EXPECT_TRUE(Ble::PhoneAlarmHandler::isPhoneAlarm(*n));
+}
+
+TEST(PhoneAlarmHandler, UpcomingAlarmReminderDoesNotRing)
+{
+    // Samsung-style reminder: posted ahead of the alarm (Jacob's phone:
+    // 15 minutes before). It may carry a lone Dismiss action, but never
+    // a Snooze one -- you cannot snooze an alarm that has not fired.
+    auto samsung = Make("com.sec.android.app.clockpackage", "", "Dismiss", 42,
+            PhoneNotification::Category::MESSAGE, "Upcoming alarm",
+            "07:00 in 15 minutes");
+    EXPECT_FALSE(Ble::PhoneAlarmHandler::isPhoneAlarm(*samsung));
+
+    // Google-style reminder: abbreviated countdown in the body.
+    auto google = Make("com.google.android.deskclock", "Dismiss now", "", 42,
+            PhoneNotification::Category::MESSAGE, "Alarm", "in 15 min");
+    EXPECT_FALSE(Ble::PhoneAlarmHandler::isPhoneAlarm(*google));
+}
+
+TEST(PhoneAlarmHandler, ReminderTextWithRealAlarmLabelsStillRings)
+{
+    // The label pair outranks the text check: a firing alarm whose
+    // label mentions minutes is still a firing alarm.
+    auto n = Make("com.google.android.deskclock", "Snooze", "Dismiss", 42,
+            PhoneNotification::Category::MESSAGE, "Alarm",
+            "5 minutes of meditation");
+    EXPECT_TRUE(Ble::PhoneAlarmHandler::isPhoneAlarm(*n));
+}
+
+TEST(PhoneAlarmHandler, ReminderDoesNotStartRinging)
+{
+    Ble::PhoneAlarmHandler handler;
+    auto reminder = Make("com.sec.android.app.clockpackage", "", "Dismiss", 5,
+            PhoneNotification::Category::MESSAGE, "Upcoming alarm",
+            "07:00 in 15 minutes");
+    EXPECT_FALSE(handler.onNotificationAdded(reminder, 1000));
+    EXPECT_FALSE(handler.isRinging());
+    EXPECT_FALSE(reminder->isPhoneAlarm());
 }
 
 TEST(PhoneAlarmHandler, OrdinaryMessageIsNotAnAlarm)
