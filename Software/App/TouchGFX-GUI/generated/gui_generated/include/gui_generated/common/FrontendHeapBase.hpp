@@ -191,7 +191,7 @@ public:
             touchgfx::meta::TypeList< BleTestTxFCCView,
             touchgfx::meta::TypeList< MediaControlView,
             touchgfx::meta::Nil > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > >
-            > GeneratedViewTypes;
+            > > GeneratedViewTypes;
 
     /**
      * Determine (compile time) the View type of largest size.
@@ -255,7 +255,7 @@ public:
             touchgfx::meta::TypeList< BleTestTxFCCPresenter,
             touchgfx::meta::TypeList< MediaControlPresenter,
             touchgfx::meta::Nil > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > >
-            > GeneratedPresenterTypes;
+            > > GeneratedPresenterTypes;
 
     /**
      * Determine (compile time) the Presenter type of largest size.
