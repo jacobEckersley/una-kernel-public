@@ -31,6 +31,25 @@ public:
 
     void negAction(const std::shared_ptr<PhoneNotification> &notification);
 
+    /**
+     * @brief The vibration style stored for the notification's app
+     *        (VIBRO_LONG when the app has no entry of its own).
+     * @note  This is the stored style, not the ring-time one: for an
+     *        alarm the resolver still forces VIBRO_LONG when it rings,
+     *        whatever is stored here.
+     */
+    WatchSettingsLocal::AppVibro::Style buzzStyle(
+            const std::shared_ptr<PhoneNotification> &notification);
+
+    /**
+     * @brief Advance the style of the notification's app to the next one
+     *        in the cycle (Silent -> Soft -> Short -> Double -> Long ->
+     *        ...), store it along with the app's friendly name, and
+     *        return the new style.
+     */
+    WatchSettingsLocal::AppVibro::Style cycleBuzzStyle(
+            const std::shared_ptr<PhoneNotification> &notification);
+
     void exit();
 
 private:

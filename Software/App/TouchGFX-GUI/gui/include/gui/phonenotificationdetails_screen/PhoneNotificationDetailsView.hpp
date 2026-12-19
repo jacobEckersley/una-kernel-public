@@ -23,6 +23,16 @@ protected:
 
     void setCategoryStyle(PhoneNotification::Category category);
     void updateScroll();
+
+    /// Re-show the "Buzz: <style>" line for the given style.
+    void updateBuzzLine(WatchSettingsLocal::AppVibro::Style style);
+
+    /// The per-app buzz line ("Buzz: Long"). It lives in the view rather
+    /// than the generated base -- the base has no spare text widget, and
+    /// keeping it here leaves the generated files untouched.
+    touchgfx::TextAreaWithOneWildcard mBuzzLine;
+    static const uint16_t BUZZ_SIZE = 40;
+    touchgfx::Unicode::UnicodeChar mBuzzBuffer[BUZZ_SIZE];
 };
 
 #endif // PHONENOTIFICATIONDETAILSVIEW_HPP
