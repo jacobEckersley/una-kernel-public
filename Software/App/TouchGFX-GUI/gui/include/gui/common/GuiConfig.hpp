@@ -75,6 +75,12 @@ constexpr uint8_t L1_RELEASE = '%';
 constexpr uint8_t L2_RELEASE = '^';
 constexpr uint8_t R1_RELEASE = '&';
 constexpr uint8_t R2_RELEASE = '*';
+
+/// A press held for a second or more, delivered on release INSTEAD of the
+/// click a short press turns into. Mirrors Interface::IButtons::Code the
+/// same way.
+constexpr uint8_t L1_LONG_PRESS = '!';
+constexpr uint8_t R1_LONG_PRESS = '#';
 } // Button
 
 namespace Color

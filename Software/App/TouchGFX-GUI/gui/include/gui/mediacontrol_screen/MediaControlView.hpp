@@ -2,6 +2,7 @@
 #define MEDIACONTROLVIEW_HPP
 
 #include <memory>
+#include <optional>
 
 #include <gui_generated/mediacontrol_screen/MediaControlViewBase.hpp>
 #include <gui/mediacontrol_screen/MediaControlPresenter.hpp>
@@ -28,6 +29,30 @@ protected:
     // title and extrapolated position this view draws. Host-tested; keeps the one
     // stateful, timing-sensitive piece out of the view (see NowPlayingTracker).
     NowPlayingTracker mTracker;
+
+    // Volume mode (Jacob's layout): the screen opens in track mode, where Up is
+    // previous track and Select is next track. Holding Up switches to volume
+    // mode -- Up is volume DOWN, Select is volume UP -- and holding Select, or
+    // pressing Back, returns to track mode; Back in track mode exits. Down
+    // (play/pause) is the same in both modes.
+    bool mVolumeMode = false;
+
+    // Last volume the phone reported (0..1), if it ever has. Shown as a
+    // percentage between the volume labels while in volume mode.
+    std::optional<float> mVolume;
+
+    // Volume-mode stand-ins for the generated prev/next icons: the bitmap set
+    // has no speaker/volume artwork, so these are text labels owned by this
+    // view (the generated base stays untouched), positioned where the icons
+    // sit and swapped with them by render().
+    touchgfx::TextAreaWithOneWildcard mVolDownLabel;
+    touchgfx::TextAreaWithOneWildcard mVolUpLabel;
+    touchgfx::TextAreaWithOneWildcard mVolLevel;
+    static const uint16_t VOL_LABEL_SIZE = 12;
+    touchgfx::Unicode::UnicodeChar mVolDownBuffer[VOL_LABEL_SIZE];
+    touchgfx::Unicode::UnicodeChar mVolUpBuffer[VOL_LABEL_SIZE];
+    static const uint16_t VOL_LEVEL_SIZE = 8;
+    touchgfx::Unicode::UnicodeChar mVolLevelBuffer[VOL_LEVEL_SIZE];
 
     void render();
 };

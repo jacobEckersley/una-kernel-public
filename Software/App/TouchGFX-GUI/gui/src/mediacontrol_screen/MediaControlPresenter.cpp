@@ -48,6 +48,16 @@ void MediaControlPresenter::pause()
     model->mediaRemoteCommand(MediaCommand::Pause);
 }
 
+void MediaControlPresenter::volumeUp()
+{
+    model->mediaRemoteCommand(MediaCommand::VolumeUp);
+}
+
+void MediaControlPresenter::volumeDown()
+{
+    model->mediaRemoteCommand(MediaCommand::VolumeDown);
+}
+
 void MediaControlPresenter::exit()
 {
     model->switchToNextPriorityScreen();
