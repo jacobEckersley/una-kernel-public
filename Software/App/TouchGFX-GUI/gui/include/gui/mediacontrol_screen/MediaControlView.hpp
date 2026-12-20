@@ -46,8 +46,9 @@ protected:
     };
     Mode mMode = Mode::ModeSelect;
 
-    // Last volume the phone reported (0..1), if it ever has. Shown as a
-    // percentage next to the volume labels while in the Volume state.
+    // Last volume the phone reported (0..1), if it ever has. In the
+    // Volume state it is the screen's centerpiece: a big percentage
+    // readout where the track info normally sits (see mBigVolume).
     std::optional<float> mVolume;
 
     // Text labels for Up/Select in the ModeSelect and Volume states: the
@@ -61,12 +62,20 @@ protected:
     //                "VOL +" (Volume: Select raises the volume)
     touchgfx::TextAreaWithOneWildcard mLeftLabel;
     touchgfx::TextAreaWithOneWildcard mRightLabel;
-    touchgfx::TextAreaWithOneWildcard mVolLevel;
     static const uint16_t SIDE_LABEL_SIZE = 12;
     touchgfx::Unicode::UnicodeChar mLeftBuffer[SIDE_LABEL_SIZE];
     touchgfx::Unicode::UnicodeChar mRightBuffer[SIDE_LABEL_SIZE];
-    static const uint16_t VOL_LEVEL_SIZE = 8;
-    touchgfx::Unicode::UnicodeChar mVolLevelBuffer[VOL_LEVEL_SIZE];
+
+    // Big volume readout (Jacob, Dec 20, 2026): in the Volume state the
+    // track info (title, artist, progress, remaining time) hides and
+    // this takes its place -- the phone's volume as a large centered
+    // percentage in the biggest font the set has (the 60 pt semibold
+    // the home clock uses), or "--%" until the phone reports a level.
+    // Owned by this view like the side labels; visible in the Volume
+    // state only.
+    touchgfx::TextAreaWithOneWildcard mBigVolume;
+    static const uint16_t BIG_VOLUME_SIZE = 8;
+    touchgfx::Unicode::UnicodeChar mBigVolumeBuffer[BIG_VOLUME_SIZE];
 
     void render();
 };

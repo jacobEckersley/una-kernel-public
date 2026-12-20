@@ -44,9 +44,8 @@ void MediaControlView::setupScreen()
     // hide and the generated icons take their place.
     mLeftLabel.setPosition(8, 63, 76, 23);
     mRightLabel.setPosition(156, 63, 76, 23);
-    mVolLevel.setPosition(95, 63, 50, 23);
     touchgfx::TextAreaWithOneWildcard *labels[] =
-            {&mLeftLabel, &mRightLabel, &mVolLevel};
+            {&mLeftLabel, &mRightLabel};
     for (auto *label : labels) {
         label->setColor(touchgfx::Color::getColorFromRGB(192, 192, 192));
         label->setLinespacing(0);
@@ -55,16 +54,26 @@ void MediaControlView::setupScreen()
     }
     mLeftLabel.setWildcard(mLeftBuffer);
     mRightLabel.setWildcard(mRightBuffer);
-    mVolLevel.setWildcard(mVolLevelBuffer);
     Unicode::fromUTF8(reinterpret_cast<const uint8_t *>("VOL"),
             mLeftBuffer, SIDE_LABEL_SIZE);
     Unicode::fromUTF8(reinterpret_cast<const uint8_t *>("TRACK"),
             mRightBuffer, SIDE_LABEL_SIZE);
-    Unicode::snprintf(mVolLevelBuffer, VOL_LEVEL_SIZE, "%s",
-            touchgfx::TypedText(T_INITIALTEXT).getText());
     add(mLeftLabel);
     add(mRightLabel);
-    add(mVolLevel);
+
+    // Big volume readout: centered over the block the track info
+    // occupies (title ~84, progress 116, artist 130, time 158), in the
+    // 60 pt semibold at the same 66 px height the home clock gives it.
+    // Hidden outside the Volume state; render() fills and shows it.
+    mBigVolume.setPosition(20, 100, 200, 66);
+    mBigVolume.setColor(touchgfx::Color::getColorFromRGB(255, 255, 255));
+    mBigVolume.setLinespacing(0);
+    mBigVolume.setTypedText(touchgfx::TypedText(T_TMP_SEMIBOLD_60));
+    mBigVolume.setWildcard(mBigVolumeBuffer);
+    Unicode::fromUTF8(reinterpret_cast<const uint8_t *>("--%"),
+            mBigVolumeBuffer, BIG_VOLUME_SIZE);
+    mBigVolume.setVisible(false);
+    add(mBigVolume);
 
     // The player always opens on the mode-select screen.
     mMode = Mode::ModeSelect;
@@ -185,16 +194,14 @@ void MediaControlView::render()
     // two states text labels take their place (no volume artwork exists
     // in the bitmap set): on the mode-select screen "VOL" (Up enters the
     // Volume state) and "TRACK" (Select enters the Track state); in the
-    // Volume state "VOL -" / "VOL +" (Up lowers, Select raises). The
-    // reported level sits between the labels in the Volume state when
-    // the phone has ever sent one.
+    // Volume state "VOL -" / "VOL +" (Up lowers, Select raises).
     const bool inTrack = (mMode == Mode::Track);
+    const bool inVolume = (mMode == Mode::Volume);
     rewindIcon.setVisible(inTrack);
     rewindIcon.invalidate();
     skipIcon.setVisible(inTrack);
     skipIcon.invalidate();
     if (!inTrack) {
-        const bool inVolume = (mMode == Mode::Volume);
         Unicode::fromUTF8(reinterpret_cast<const uint8_t *>(
                 inVolume ? "VOL -" : "VOL"), mLeftBuffer, SIDE_LABEL_SIZE);
         Unicode::fromUTF8(reinterpret_cast<const uint8_t *>(
@@ -204,13 +211,30 @@ void MediaControlView::render()
     mLeftLabel.invalidate();
     mRightLabel.setVisible(!inTrack);
     mRightLabel.invalidate();
-    const bool showLevel = (mMode == Mode::Volume) && mVolume.has_value();
-    mVolLevel.setVisible(showLevel);
-    if (showLevel) {
-        const int percent = static_cast<int>(mVolume.value() * 100.0f + 0.5f);
-        Unicode::snprintf(mVolLevelBuffer, VOL_LEVEL_SIZE, "%d%%", percent);
+    // In the Volume state the track info makes room for the phone's
+    // volume (Jacob, Dec 20, 2026): title, artist, progress and the
+    // remaining time hide, and the big readout shows the reported
+    // level -- "--%" until the phone has ever sent one. It refreshes
+    // here on every render, so a fresh Now Playing after a volume
+    // press updates it live. Leaving the state restores the track
+    // info; the level appears nowhere else.
+    title.setVisible(!inVolume);
+    title.invalidate();
+    artist.setVisible(!inVolume);
+    artist.invalidate();
+    background.setVisible(!inVolume);
+    progress.setVisible(!inVolume);
+    mBigVolume.setVisible(inVolume);
+    if (inVolume) {
+        if (mVolume.has_value()) {
+            const int percent = static_cast<int>(mVolume.value() * 100.0f + 0.5f);
+            Unicode::snprintf(mBigVolumeBuffer, BIG_VOLUME_SIZE, "%d%%", percent);
+        } else {
+            Unicode::fromUTF8(reinterpret_cast<const uint8_t *>("--%"),
+                    mBigVolumeBuffer, BIG_VOLUME_SIZE);
+        }
     }
-    mVolLevel.invalidate();
+    mBigVolume.invalidate();
 
     // Play/pause glyph reflects the action the button performs: the play
     // triangle when paused (press to play), the pause bars when playing.
@@ -239,7 +263,7 @@ void MediaControlView::render()
     background.invalidate();
     progress.invalidate();
 
-    time.setVisible(hasTime);
+    time.setVisible(hasTime && !inVolume);
     if (hasTime) {
         int remaining = static_cast<int>(mTracker.durationSec() - mTracker.elapsedSec());
         if (remaining < 0) {
