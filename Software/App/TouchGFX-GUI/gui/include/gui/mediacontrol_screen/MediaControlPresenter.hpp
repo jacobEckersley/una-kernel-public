@@ -38,6 +38,7 @@ public:
     void nextTrack();
     void play();
     void pause();
+    void volumeUp();
     void volumeDown();
     void exit();
 

@@ -29,35 +29,45 @@ void MediaControlView::setupScreen()
     // the tick-rate conversion lives here, not in the widget.
     title.setScrollPauseTicks(GUI_CONFIG_MS_2_TICKS(500));
 
-    // Indicate the active controls: prev/next (top), play-pause (bottom-left),
-    // exit (bottom-right).
+    // Indicate the active controls: mode switches / state buttons (top),
+    // play-pause (bottom-left), back/exit (bottom-right).
     buttons.setL1(Buttons::WHITE);
     buttons.setR1(Buttons::WHITE);
     buttons.setL2(Buttons::AMBER);
     buttons.setR2(Buttons::WHITE);
 
-    // Volume labels: the left one stands where the generated rewind icon
-    // sits (the Up button's side), the reported level next to it. There is
-    // no volume artwork in the bitmap set, so these are text; render()
-    // sets their wording and visibility per the current mode.
-    mVolLeftLabel.setPosition(8, 63, 76, 23);
+    // Side labels: these stand where the generated prev/next icons sit
+    // (the Up and Select sides) and say what those buttons do in the
+    // ModeSelect and Volume states. There is no volume artwork in the
+    // bitmap set, so these are text; render() sets their wording and
+    // visibility per the current state. In the Track state the labels
+    // hide and the generated icons take their place.
+    mLeftLabel.setPosition(8, 63, 76, 23);
+    mRightLabel.setPosition(156, 63, 76, 23);
     mVolLevel.setPosition(95, 63, 50, 23);
     touchgfx::TextAreaWithOneWildcard *labels[] =
-            {&mVolLeftLabel, &mVolLevel};
+            {&mLeftLabel, &mRightLabel, &mVolLevel};
     for (auto *label : labels) {
         label->setColor(touchgfx::Color::getColorFromRGB(192, 192, 192));
         label->setLinespacing(0);
         label->setWideTextAction(touchgfx::WIDE_TEXT_WORDWRAP_ELLIPSIS);
         label->setTypedText(touchgfx::TypedText(T_TMP_MONTSERRAT_SEMIBOLD_18));
     }
-    mVolLeftLabel.setWildcard(mVolLeftBuffer);
+    mLeftLabel.setWildcard(mLeftBuffer);
+    mRightLabel.setWildcard(mRightBuffer);
     mVolLevel.setWildcard(mVolLevelBuffer);
     Unicode::fromUTF8(reinterpret_cast<const uint8_t *>("VOL"),
-            mVolLeftBuffer, VOL_LABEL_SIZE);
+            mLeftBuffer, SIDE_LABEL_SIZE);
+    Unicode::fromUTF8(reinterpret_cast<const uint8_t *>("TRACK"),
+            mRightBuffer, SIDE_LABEL_SIZE);
     Unicode::snprintf(mVolLevelBuffer, VOL_LEVEL_SIZE, "%s",
             touchgfx::TypedText(T_INITIALTEXT).getText());
-    add(mVolLeftLabel);
+    add(mLeftLabel);
+    add(mRightLabel);
     add(mVolLevel);
+
+    // The player always opens on the mode-select screen.
+    mMode = Mode::ModeSelect;
 
     render();   // initial play/pause glyph + empty progress
 }
@@ -71,26 +81,38 @@ void MediaControlView::handleKeyEvent(uint8_t key)
 {
     switch (key) {
         case Gui::Config::Button::L1:
-            // Up (Jacob's state machine): in playback mode a pure switch to
-            // volume mode -- it fires nothing, the switch replaced the old
-            // previous-track assignment. In volume mode it is volume DOWN.
-            if (mVolumeMode) {
-                presenter->volumeDown();
-            } else {
-                mVolumeMode = true;
+            // Up: on the mode-select screen a pure switch into the Volume
+            // state (sends nothing). In the Volume state it is volume
+            // down; in the Track state, previous track.
+            switch (mMode) {
+                case Mode::ModeSelect:
+                    mMode = Mode::Volume;
+                    break;
+                case Mode::Volume:
+                    presenter->volumeDown();
+                    break;
+                case Mode::Track:
+                    mTracker.onSkip();
+                    presenter->prevTrack();
+                    break;
             }
             render();
             break;
         case Gui::Config::Button::R1:
-            // Select: next track in playback mode. In volume mode it is a
-            // pure switch back to playback mode and fires nothing -- Jacob's
-            // final form ("UP switches to volume mode and SELECT switches
-            // to track mode"), which deliberately leaves volume up unbound.
-            if (mVolumeMode) {
-                mVolumeMode = false;
-            } else {
-                mTracker.onSkip();
-                presenter->nextTrack();
+            // Select: on the mode-select screen a pure switch into the
+            // Track state (sends nothing). In the Volume state it is
+            // volume up; in the Track state, next track.
+            switch (mMode) {
+                case Mode::ModeSelect:
+                    mMode = Mode::Track;
+                    break;
+                case Mode::Volume:
+                    presenter->volumeUp();
+                    break;
+                case Mode::Track:
+                    mTracker.onSkip();
+                    presenter->nextTrack();
+                    break;
             }
             render();
             break;
@@ -105,10 +127,10 @@ void MediaControlView::handleKeyEvent(uint8_t key)
             render();
             break;
         case Gui::Config::Button::R2:
-            // Back steps out of volume mode first; only in playback mode
-            // does it leave the player.
-            if (mVolumeMode) {
-                mVolumeMode = false;
+            // Back returns from the Volume/Track states to the mode-select
+            // screen; only there does it leave the player.
+            if (mMode != Mode::ModeSelect) {
+                mMode = Mode::ModeSelect;
                 render();
             } else {
                 presenter->exit();
@@ -158,22 +180,31 @@ void MediaControlView::setNowPlaying(const std::shared_ptr<NowPlaying>& np)
 
 void MediaControlView::render()
 {
-    // The top row always shows what Up and Select currently do. The rewind
-    // icon is retired (Up is no longer previous track): the left label reads
-    // "VOL" in playback mode (Up switches to volume) and "VOL -" in volume
-    // mode (Up lowers it). The next-track icon stays on Select in both
-    // modes: it is next track in playback mode and the switch back to
-    // playback in volume mode. The reported level sits by the left label in
-    // volume mode when the phone has ever sent one.
-    rewindIcon.setVisible(false);
+    // The top row always shows what Up and Select currently do. In the
+    // Track state those are the generated prev/next icons. In the other
+    // two states text labels take their place (no volume artwork exists
+    // in the bitmap set): on the mode-select screen "VOL" (Up enters the
+    // Volume state) and "TRACK" (Select enters the Track state); in the
+    // Volume state "VOL -" / "VOL +" (Up lowers, Select raises). The
+    // reported level sits between the labels in the Volume state when
+    // the phone has ever sent one.
+    const bool inTrack = (mMode == Mode::Track);
+    rewindIcon.setVisible(inTrack);
     rewindIcon.invalidate();
-    skipIcon.setVisible(true);
+    skipIcon.setVisible(inTrack);
     skipIcon.invalidate();
-    Unicode::fromUTF8(reinterpret_cast<const uint8_t *>(
-            mVolumeMode ? "VOL -" : "VOL"), mVolLeftBuffer, VOL_LABEL_SIZE);
-    mVolLeftLabel.setVisible(true);
-    mVolLeftLabel.invalidate();
-    const bool showLevel = mVolumeMode && mVolume.has_value();
+    if (!inTrack) {
+        const bool inVolume = (mMode == Mode::Volume);
+        Unicode::fromUTF8(reinterpret_cast<const uint8_t *>(
+                inVolume ? "VOL -" : "VOL"), mLeftBuffer, SIDE_LABEL_SIZE);
+        Unicode::fromUTF8(reinterpret_cast<const uint8_t *>(
+                inVolume ? "VOL +" : "TRACK"), mRightBuffer, SIDE_LABEL_SIZE);
+    }
+    mLeftLabel.setVisible(!inTrack);
+    mLeftLabel.invalidate();
+    mRightLabel.setVisible(!inTrack);
+    mRightLabel.invalidate();
+    const bool showLevel = (mMode == Mode::Volume) && mVolume.has_value();
     mVolLevel.setVisible(showLevel);
     if (showLevel) {
         const int percent = static_cast<int>(mVolume.value() * 100.0f + 0.5f);

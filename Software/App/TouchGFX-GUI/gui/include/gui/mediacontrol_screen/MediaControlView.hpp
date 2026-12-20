@@ -30,31 +30,41 @@ protected:
     // stateful, timing-sensitive piece out of the view (see NowPlayingTracker).
     NowPlayingTracker mTracker;
 
-    // Volume mode (Jacob's state machine, final form): "UP switches to
-    // volume mode and SELECT switches to track mode." The screen opens in
-    // playback mode, where Select = next track and Up is a pure switch into
-    // volume mode (no previous-track -- the switch replaced it). In volume
-    // mode Up = volume DOWN and Select is a pure switch back to playback
-    // mode, which deliberately leaves volume up unbound. Back in volume
-    // mode also returns to playback mode; Back in playback mode exits.
-    // Down (play/pause) is the same in both modes.
-    bool mVolumeMode = false;
+    // Three-state button layout (Jacob's design, Dec 20, 2026). The player
+    // opens in ModeSelect -- the main screen as it always was (progress,
+    // title, artist, duration) -- where Up and Select are pure mode
+    // switches that send nothing: Up enters the Volume state, Select
+    // enters the Track state. In the Volume state Up/Select become the
+    // volume buttons (Up = volume down, Select = volume up); in the Track
+    // state they become the track buttons (Up = previous, Select = next).
+    // Back returns from Volume/Track to ModeSelect, and from ModeSelect
+    // exits the player. Down (play/pause) is the same in every state.
+    enum class Mode {
+        ModeSelect,
+        Volume,
+        Track,
+    };
+    Mode mMode = Mode::ModeSelect;
 
     // Last volume the phone reported (0..1), if it ever has. Shown as a
-    // percentage next to the volume label while in volume mode.
+    // percentage next to the volume labels while in the Volume state.
     std::optional<float> mVolume;
 
-    // Text stand-in for a volume icon: the bitmap set has no speaker or
-    // volume artwork, so this label is owned by this view (the generated
-    // base stays untouched) and sits where the generated rewind icon sits.
-    // It reads "VOL" in playback mode (Up is the volume switch there) and
-    // "VOL -" in volume mode (Up lowers the volume). The generated rewind
-    // icon is never shown anymore: Up is no longer the previous-track
-    // button. Select keeps the generated next-track icon in both modes.
-    touchgfx::TextAreaWithOneWildcard mVolLeftLabel;
+    // Text labels for Up/Select in the ModeSelect and Volume states: the
+    // bitmap set has no speaker or volume artwork, so these labels are
+    // owned by this view (the generated base stays untouched) and sit
+    // where the generated prev/next icons sit. The icons themselves are
+    // shown only in the Track state, where Up/Select are prev/next again.
+    //   Left label:  "VOL" (ModeSelect: Up enters Volume),
+    //                "VOL -" (Volume: Up lowers the volume)
+    //   Right label: "TRACK" (ModeSelect: Select enters Track),
+    //                "VOL +" (Volume: Select raises the volume)
+    touchgfx::TextAreaWithOneWildcard mLeftLabel;
+    touchgfx::TextAreaWithOneWildcard mRightLabel;
     touchgfx::TextAreaWithOneWildcard mVolLevel;
-    static const uint16_t VOL_LABEL_SIZE = 12;
-    touchgfx::Unicode::UnicodeChar mVolLeftBuffer[VOL_LABEL_SIZE];
+    static const uint16_t SIDE_LABEL_SIZE = 12;
+    touchgfx::Unicode::UnicodeChar mLeftBuffer[SIDE_LABEL_SIZE];
+    touchgfx::Unicode::UnicodeChar mRightBuffer[SIDE_LABEL_SIZE];
     static const uint16_t VOL_LEVEL_SIZE = 8;
     touchgfx::Unicode::UnicodeChar mVolLevelBuffer[VOL_LEVEL_SIZE];
 
