@@ -76,35 +76,29 @@ void MediaControlView::handleKeyEvent(uint8_t key)
 {
     switch (key) {
         case Gui::Config::Button::L1:
-            // Up: previous track, or volume DOWN in volume mode (Jacob's map).
+            // Up (Jacob's state machine): in playback mode it fires previous
+            // track AND switches to volume mode; in volume mode it is volume
+            // DOWN and stays there.
             if (mVolumeMode) {
                 presenter->volumeDown();
             } else {
                 mTracker.onSkip();
                 presenter->prevTrack();
+                mVolumeMode = true;
             }
             render();
             break;
         case Gui::Config::Button::R1:
-            // Select: next track, or volume UP in volume mode (Jacob's map).
+            // Select (Jacob's state machine): in playback mode it is next
+            // track; in volume mode it fires volume UP AND switches back to
+            // playback mode.
             if (mVolumeMode) {
                 presenter->volumeUp();
+                mVolumeMode = false;
             } else {
                 mTracker.onSkip();
                 presenter->nextTrack();
             }
-            render();
-            break;
-        case Gui::Config::Button::L1_LONG_PRESS:
-            // Holding Up switches to volume mode. The long-press code arrives
-            // on release INSTEAD of the click, so the hold never also skips a
-            // track or changes the volume on its way here.
-            mVolumeMode = true;
-            render();
-            break;
-        case Gui::Config::Button::R1_LONG_PRESS:
-            // Holding Select switches back to track mode.
-            mVolumeMode = false;
             render();
             break;
         case Gui::Config::Button::L2:
@@ -118,8 +112,8 @@ void MediaControlView::handleKeyEvent(uint8_t key)
             render();
             break;
         case Gui::Config::Button::R2:
-            // Back steps out of volume mode first; only in track mode does it
-            // leave the player.
+            // Back steps out of volume mode first; only in playback mode
+            // does it leave the player.
             if (mVolumeMode) {
                 mVolumeMode = false;
                 render();

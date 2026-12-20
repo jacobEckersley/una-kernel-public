@@ -30,11 +30,13 @@ protected:
     // stateful, timing-sensitive piece out of the view (see NowPlayingTracker).
     NowPlayingTracker mTracker;
 
-    // Volume mode (Jacob's layout): the screen opens in track mode, where Up is
-    // previous track and Select is next track. Holding Up switches to volume
-    // mode -- Up is volume DOWN, Select is volume UP -- and holding Select, or
-    // pressing Back, returns to track mode; Back in track mode exits. Down
-    // (play/pause) is the same in both modes.
+    // Volume mode (Jacob's state machine): the screen opens in playback mode
+    // (Up = previous track, Select = next track). Pressing Up fires previous
+    // track AND switches to volume mode, where Up = volume DOWN and Select =
+    // volume UP; pressing Select there fires volume up AND switches back to
+    // playback mode. Back in volume mode returns to playback mode without
+    // firing anything; Back in playback mode exits. Down (play/pause) is the
+    // same in both modes.
     bool mVolumeMode = false;
 
     // Last volume the phone reported (0..1), if it ever has. Shown as a
