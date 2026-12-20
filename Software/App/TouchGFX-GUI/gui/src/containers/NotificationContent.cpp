@@ -55,14 +55,36 @@ int16_t NotificationContent::getNumberOfItems()
     return scrollSteps + 1;
 }
 
+namespace {
+
+/// Lines one Up/Down press moves: a screenful of text minus one line of
+/// overlap, so paging keeps your place. (Was one line per press, which
+/// made long messages effectively unscrollable.)
+int16_t pageStepLines(const touchgfx::TextAreaWithOneWildcard &text,
+        int16_t viewHeight)
+{
+    const int16_t step = text.getTypedText().getFont()->getHeight() +
+            text.getLinespacing();
+    if (step <= 0) {
+        return 1;
+    }
+    const int16_t lines = viewHeight / step - 1;
+    return lines > 1 ? lines : 1;
+}
+
+} // namespace
+
 void NotificationContent::selectNext()
 {
-    selectItem(mIndex + 1);
+    const int16_t last = getNumberOfItems() - 1;
+    const int16_t next = mIndex + pageStepLines(body, getHeight());
+    selectItem(next < last ? next : last);
 }
 
 void NotificationContent::selectPrev()
 {
-    selectItem(mIndex - 1);
+    const int16_t prev = mIndex - pageStepLines(body, getHeight());
+    selectItem(prev > 0 ? prev : 0);
 }
 
 void NotificationContent::selectItem(int16_t itemIndex)

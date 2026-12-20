@@ -28,7 +28,7 @@ protected:
     /*
      * Wildcard Buffers
      */
-    static const uint16_t BODY_SIZE = 250;
+    static const uint16_t BODY_SIZE = 1024;
     touchgfx::Unicode::UnicodeChar bodyBuffer[BODY_SIZE];
 
 private:
