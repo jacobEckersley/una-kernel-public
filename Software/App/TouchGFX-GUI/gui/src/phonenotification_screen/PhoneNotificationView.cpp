@@ -214,7 +214,7 @@ void PhoneNotificationView::handleTickEvent()
             presenter->play(mNotification);
         }
     } else if (isPhoneAlarm()) {
-        // Phone alarm: no 5-second timeout. The popup stays up and the
+        // Phone alarm: no 6.5-second timeout. The popup stays up and the
         // alert replays on the ring cadence until the alarm is answered
         // here or on the phone, or the safety cap is reached.
         if (mNotification->isRead()) {
