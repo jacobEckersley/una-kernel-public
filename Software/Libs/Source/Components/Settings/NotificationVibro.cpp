@@ -38,9 +38,15 @@ Interface::IVibro::Effect NotificationVibro::effectFor(
         case WatchSettingsLocal::AppVibro::VIBRO_SOFT:
             return Interface::IVibro::SOFT_BUMP_100;
         case WatchSettingsLocal::AppVibro::VIBRO_SHORT:
-            return Interface::IVibro::SHARP_TICK_1_100;
+            // Was SHARP_TICK_1_100: a few-ms click, too short to notice.
+            // The library's short buzz is a fraction-of-a-second burst --
+            // clearly a "short", still well under the one-second alert.
+            return Interface::IVibro::BUZZ_1_100;
         case WatchSettingsLocal::AppVibro::VIBRO_DOUBLE:
-            return Interface::IVibro::DOUBLE_CLICK_100;
+            // The double of Short: the library has no double buzz, so
+            // this is its short double click at full strength -- two
+            // strong short pulses.
+            return Interface::IVibro::SHORT_DOUBLE_CLICK_STRONG_1_100;
         case WatchSettingsLocal::AppVibro::VIBRO_LONG:
         default:
             return Interface::IVibro::ALERT_1000MS_100;

@@ -40,9 +40,9 @@ TEST(NotificationVibro, EachStyleResolvesToItsEffect)
     EXPECT_EQ(NVibro::effectFor(Style::VIBRO_SOFT),
             Interface::IVibro::SOFT_BUMP_100);
     EXPECT_EQ(NVibro::effectFor(Style::VIBRO_SHORT),
-            Interface::IVibro::SHARP_TICK_1_100);
+            Interface::IVibro::BUZZ_1_100);
     EXPECT_EQ(NVibro::effectFor(Style::VIBRO_DOUBLE),
-            Interface::IVibro::DOUBLE_CLICK_100);
+            Interface::IVibro::SHORT_DOUBLE_CLICK_STRONG_1_100);
     EXPECT_EQ(NVibro::effectFor(Style::VIBRO_LONG),
             Interface::IVibro::ALERT_1000MS_100);
 }
@@ -53,7 +53,7 @@ TEST(NotificationVibro, StoredStyleIsUsedForThatAppOnly)
             SettingsWith("com.example.chat", Style::VIBRO_SHORT);
 
     EXPECT_EQ(NVibro::effectFor(settings, "com.example.chat", false),
-            Interface::IVibro::SHARP_TICK_1_100);
+            Interface::IVibro::BUZZ_1_100);
     // A different app keeps the default.
     EXPECT_EQ(NVibro::effectFor(settings, "com.example.mail", false),
             Interface::IVibro::ALERT_1000MS_100);
